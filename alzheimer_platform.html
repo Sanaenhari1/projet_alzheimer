@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Détection de la Maladie d'Alzheimer — ML vs Deep Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1A1714;
+    --text-2: #5C564E;
+    --text-3: #9A9189;
+    --accent-brain: #C04A2B;
+    --accent-brain-light: #FAE8E2;
+    --accent-ml: #1A5CA8;
+    --accent-ml-light: #E3EDF8;
+    --accent-dl: #2D7A4F;
+    --accent-dl-light: #E2F1E8;
+    --accent-gold: #B5890A;
+    --accent-gold-light: #FDF3D5;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.06);
+    --r: 12px;
+    --r-sm: 6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--text);
+    color: #F7F4EF;
+    padding: 64px 48px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(192,74,43,0.12);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(26,92,168,0.10);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-brain);
+    background: rgba(192,74,43,0.15);
+    border: 1px solid rgba(192,74,43,0.3);
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    line-height: 1.12;
+    color: #F7F4EF;
+    margin-bottom: 8px;
+  }
+
+  .hero-title span {
+    color: var(--accent-brain);
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+    color: rgba(247,244,239,0.6);
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(247,244,239,0.4);
+  }
+
+  .hero-meta-value {
+    font-size: 13px;
+    color: rgba(247,244,239,0.85);
+    font-weight: 400;
+  }
+
+  .classes-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .class-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+
+  .class-pill.non    { color: #7ECBA1; border-color: rgba(126,203,161,0.3); background: rgba(126,203,161,0.08); }
+  .class-pill.very   { color: #88B4E0; border-color: rgba(136,180,224,0.3); background: rgba(136,180,224,0.08); }
+  .class-pill.mild   { color: #F0A56A; border-color: rgba(240,165,106,0.3); background: rgba(240,165,106,0.08); }
+  .class-pill.mod    { color: #E07A7A; border-color: rgba(224,122,122,0.3); background: rgba(224,122,122,0.08); }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-inner {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    flex-shrink: 0;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+
+  .nav-tab:hover { color: var(--text); border-bottom-color: var(--border-strong); }
+  .nav-tab.active { color: var(--text); border-bottom-color: var(--accent-brain); }
+
+  /* ── LAYOUT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .author-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-top: 10px;
+  }
+
+  .author-badge.safae  { background: var(--accent-brain-light); color: var(--accent-brain); }
+  .author-badge.sanae  { background: var(--accent-ml-light); color: var(--accent-ml); }
+  .author-badge.soumaya{ background: var(--accent-dl-light); color: var(--accent-dl); }
+
+  .author-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #1A1714;
+    border-radius: var(--r-sm);
+    padding: 16px 18px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+
+  .code-block code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #C8C0B4;
+    line-height: 1.7;
+  }
+
+  .code-block .kw   { color: #E07A7A; }
+  .code-block .fn   { color: #88B4E0; }
+  .code-block .str  { color: #7ECBA1; }
+  .code-block .num  { color: #F0A56A; }
+  .code-block .cmt  { color: #6A635B; }
+
+  /* ── STEPS ── */
+  .step-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    color: var(--text-2);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-item h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .step-item p  { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+  .tag-blue   { background: var(--accent-ml-light);   color: var(--accent-ml); }
+  .tag-green  { background: var(--accent-dl-light);   color: var(--accent-dl); }
+  .tag-red    { background: var(--accent-brain-light); color: var(--accent-brain); }
+  .tag-gold   { background: var(--accent-gold-light);  color: var(--accent-gold); }
+  .tag-gray   { background: var(--surface2);           color: var(--text-2); }
+
+  /* ── METRIC ── */
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: 'Playfair Display', serif; }
+  .metric-sub   { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+
+  /* ── MODEL CARD ── */
+  .model-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .model-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .model-card.ml::before  { background: var(--accent-ml); }
+  .model-card.dl::before  { background: var(--accent-dl); }
+  .model-card.best::before{ background: var(--accent-gold); }
+
+  .model-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .model-type { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+
+  .acc-bar-wrap { margin: 12px 0; }
+  .acc-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-2); margin-bottom: 4px;
+  }
+  .acc-bar-track {
+    height: 6px; background: var(--surface2);
+    border-radius: 100px; overflow: hidden;
+  }
+  .acc-bar-fill {
+    height: 100%; border-radius: 100px;
+    transition: width 1s ease;
+  }
+
+  .acc-bar-fill.ml   { background: var(--accent-ml); }
+  .acc-bar-fill.dl   { background: var(--accent-dl); }
+  .acc-bar-fill.best { background: var(--accent-gold); }
+
+  /* ── ARCH BLOCK ── */
+  .arch-layer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text);
+    position: relative;
+  }
+
+  .arch-layer .layer-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .arch-connector {
+    width: 2px; height: 10px;
+    background: var(--border-strong);
+    margin: 0 auto 0 22px;
+  }
+
+  .layer-info {
+    display: flex; flex-direction: column;
+  }
+
+  .layer-info strong { font-size: 12px; font-weight: 600; }
+  .layer-info span { font-size: 11px; color: var(--text-3); }
+
+  /* ── COMPARISON TABLE ── */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .comp-table th {
+    text-align: left;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-3);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .comp-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    vertical-align: middle;
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr:hover td { background: var(--surface2); }
+  .comp-table .model-col { font-weight: 600; color: var(--text); }
+
+  .winner-row td { background: var(--accent-gold-light) !important; }
+  .winner-badge {
+    font-size: 9px; font-weight: 700;
+    background: var(--accent-gold); color: white;
+    padding: 2px 6px; border-radius: 100px;
+    margin-left: 6px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  /* ── TEAM CARD ── */
+  .team-section {
+    margin: 40px 0;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+  }
+
+  .team-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 20px; color: var(--text);
+  }
+
+  .member-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .member-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .member-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .avatar-safae  { background: var(--accent-brain-light); color: var(--accent-brain); }
+  .avatar-sanae  { background: var(--accent-ml-light);    color: var(--accent-ml); }
+  .avatar-soumaya{ background: var(--accent-dl-light);    color: var(--accent-dl); }
+
+  .member-info { flex: 1; min-width: 160px; }
+  .member-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+  .member-tasks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero { padding: 40px 20px 36px; }
+    .main { padding: 24px 16px 60px; }
+    .nav-tab { padding: 12px 14px; font-size: 12px; }
+  }
+
+  /* ── ACCORDION ── */
+  .accordion { margin-bottom: 8px; }
+  .accordion-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    font-size: 14px; font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .accordion-header:hover { background: var(--surface2); }
+  .accordion-header.open { border-radius: var(--r-sm) var(--r-sm) 0 0; border-bottom-color: transparent; }
+  .accordion-arrow { font-size: 16px; transition: transform 0.2s; color: var(--text-3); }
+  .accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-body {
+    display: none;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+  .accordion-body.open { display: block; }
+
+  /* ── DIVIDER ── */
+  .section-divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    padding: 14px 16px;
+    border-radius: var(--r-sm);
+    border-left: 3px solid;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 16px 0;
+  }
+  .callout-info    { background: var(--accent-ml-light);    border-color: var(--accent-ml);    color: var(--accent-ml); }
+  .callout-success { background: var(--accent-dl-light);    border-color: var(--accent-dl);    color: var(--accent-dl); }
+  .callout-warning { background: var(--accent-gold-light);  border-color: var(--accent-gold);  color: var(--accent-gold); }
+  .callout-danger  { background: var(--accent-brain-light); border-color: var(--accent-brain); color: var(--accent-brain); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">
+    <span>●</span> Projet Final IA — 2025
+  </div>
+  <h1 class="hero-title">Détection de la<br>Maladie d'<span>Alzheimer</span></h1>
+  <p class="hero-subtitle">Classification multi-classes par IRM cérébrale — ML classique vs Deep Learning</p>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Dataset</span>
+      <span class="hero-meta-value">Augmented Alzheimer MRI (Kaggle)</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Problème</span>
+      <span class="hero-meta-value">Classification 4 classes</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Modèles</span>
+      <span class="hero-meta-value">6 modèles comparés</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Framework</span>
+      <span class="hero-meta-value">Scikit-learn + TensorFlow / Keras</span>
+    </div>
+  </div>
+
+  <div class="classes-row">
+    <span class="class-pill non">NonDemented</span>
+    <span class="class-pill very">VeryMildDemented</span>
+    <span class="class-pill mild">MildDemented</span>
+    <span class="class-pill mod">ModerateDemented</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showSection('preprocessing')">Prétraitement</button>
+    <button class="nav-tab" onclick="showSection('ml')">Modèles ML</button>
+    <button class="nav-tab" onclick="showSection('architecture')">Architecture CNN</button>
+    <button class="nav-tab" onclick="showSection('training')">Entraînement</button>
+    <button class="nav-tab" onclick="showSection('comparison')">Comparaison</button>
+    <button class="nav-tab" onclick="showSection('team')">Équipe</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ══════════════ SECTION: PRÉTRAITEMENT ══════════════ -->
+  <section id="preprocessing" class="section active">
+    <div class="page-header">
+      <h2>Prétraitement & Feature Engineering</h2>
+      <p>Chargement, normalisation, split stratifié et extraction des features HOG + réduction PCA</p>
+      <span class="author-badge safae"><span class="author-dot"></span>Safae Sahih</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="metric-card">
+        <div class="metric-label">Résolution ML</div>
+        <div class="metric-value">64×64</div>
+        <div class="metric-sub">Pixels pour HOG features</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Résolution CNN</div>
+        <div class="metric-value">128×128</div>
+        <div class="metric-sub">Plus de détail spatial</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Split Train</div>
+        <div class="metric-value">70%</div>
+        <div class="metric-sub">SEED = 42, stratifié</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Val / Test</div>
+        <div class="metric-value">15%</div>
+        <div class="metric-sub">Chacun (même seed)</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Normalisation des images</div>
+            <div class="card-subtitle">Mise à l'échelle [0, 1]</div>
+          </div>
+          <span class="tag tag-blue">NumPy</span>
+        </div>
+        <div class="code-block"><code><span class="cmt"># Normalisation pixel → [0, 1]</span>
+X_ml_norm  = X_ml.astype(<span class="str">'float32'</span>) / <span class="num">255.0</span>
+X_cnn_norm = X_cnn.astype(<span class="str">'float32'</span>) / <span class="num">255.0</span></code></div>
+        <div class="step-list" style="margin-top: 14px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h4>Lecture via OpenCV</h4>
+              <p>Conversion BGR → RGB, redimensionnement à la taille cible</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <h4>Cast float32 + division 255</h4>
+              <p>Valeurs dans [0.0, 1.0] pour un apprentissage stable</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Feature Engineering — HOG + PCA</div>
+            <div class="card-subtitle">Extraction + réduction de dimension</div>
+          </div>
+          <span class="tag tag-blue">scikit-image</span>
+        </div>
+        <div class="code-block"><code><span class="fn">hog</span>(gray,
+  orientations=<span class="num">8</span>,
+  pixels_per_cell=(<span class="num">8</span>, <span class="num">8</span>),
+  cells_per_block=(<span class="num">2</span>, <span class="num">2</span>),
+  visualize=<span class="kw">False</span>
+)</code></div>
+        <div class="step-list" style="margin-top: 14px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h4>HOG — Histogram of Oriented Gradients</h4>
+              <p>Capture la forme et la texture des structures cérébrales</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <h4>StandardScaler + PCA 95%</h4>
+              <p>Réduction des features tout en conservant 95% de la variance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Pipeline complet de prétraitement</div>
+        <div class="card-subtitle">Du fichier image aux vecteurs prêts pour l'entraînement</div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px;">
+        <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; margin-bottom: 3px;">Dossier images</div>
+          <div style="font-size: 10px; color: var(--text-3);">PNG/JPG brutes</div>
+        </div>
+        <div style="color: var(--text-3); font-size: 18px;">→</div>
+        <div style="background: var(--accent-ml-light); border: 1px solid rgba(26,92,168,0.15); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; color: var(--accent-ml); margin-bottom: 3px;">OpenCV</div>
+          <div style="font-size: 10px; color: var(--accent-ml);">Resize + RGB</div>
+        </div>
+        <div style="color: var(--text-3); font-size: 18px;">→</div>
+        <div style="background: var(--accent-ml-light); border: 1px solid rgba(26,92,168,0.15); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; color: var(--accent-ml); margin-bottom: 3px;">Normalisation</div>
+          <div style="font-size: 10px; color: var(--accent-ml);">÷ 255 → [0,1]</div>
+        </div>
+        <div style="color: var(--text-3); font-size: 18px;">→</div>
+        <div style="background: var(--accent-brain-light); border: 1px solid rgba(192,74,43,0.15); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; color: var(--accent-brain); margin-bottom: 3px;">HOG</div>
+          <div style="font-size: 10px; color: var(--accent-brain);">Features textures</div>
+        </div>
+        <div style="color: var(--text-3); font-size: 18px;">→</div>
+        <div style="background: var(--accent-brain-light); border: 1px solid rgba(192,74,43,0.15); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; color: var(--accent-brain); margin-bottom: 3px;">Scaler + PCA</div>
+          <div style="font-size: 10px; color: var(--accent-brain);">Variance 95%</div>
+        </div>
+        <div style="color: var(--text-3); font-size: 18px;">→</div>
+        <div style="background: var(--accent-dl-light); border: 1px solid rgba(45,122,79,0.15); border-radius: var(--r-sm); padding: 10px 14px; font-size: 12px; text-align: center; min-width: 100px;">
+          <div style="font-weight: 600; color: var(--accent-dl); margin-bottom: 3px;">Modèles ML</div>
+          <div style="font-size: 10px; color: var(--accent-dl);">Prêts à entraîner</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-info" style="margin-top: 20px;">
+      <strong>Data Augmentation CNN</strong> — Pour le CNN amélioré : rotation ±15°, zoom 15%, décalages 10%, flip horizontal. Pour le CNN simple : rotation ±10°, zoom 10%, flip horizontal.
+    </div>
+  </section>
+
+  <!-- ══════════════ SECTION: MODÈLES ML ══════════════ -->
+  <section id="ml" class="section">
+    <div class="page-header">
+      <h2>Modèles Machine Learning Classiques</h2>
+      <p>Entraînement, évaluation et analyse des 4 modèles sur features HOG + PCA</p>
+      <span class="author-badge sanae"><span class="author-dot"></span>Sanae Nhari — KNN & Random Forest</span>
+      &nbsp;
+      <span class="author-badge soumaya"><span class="author-dot"></span>Soumaya El Kanfoud — SVM & Régression Logistique</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+
+      <!-- KNN -->
+      <div class="model-card ml">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+          <div>
+            <div class="model-name">K-Nearest Neighbors</div>
+            <div class="model-type">Sanae Nhari</div>
+          </div>
+          <span class="tag tag-blue">k = 5</span>
+        </div>
+        <div class="acc-bar-wrap">
+          <div class="acc-bar-label"><span>Accuracy estimée</span><span>~58%</span></div>
+          <div class="acc-bar-track"><div class="acc-bar-fill ml" style="width: 58%"></div></div>
+        </div>
+        <div class="code-block" style="margin-top: 14px;"><code>KNeighborsClassifier(
+  n_neighbors=<span class="num">5</span>,
+  metric=<span class="str">'euclidean'</span>,
+  n_jobs=<span class="num">-1</span>
+)</code></div>
+        <div class="section-divider"></div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">✓</div>
+            <div>
+              <h4>Non-paramétrique</h4>
+              <p>Aucun paramètre à apprendre — classification par voisinage dans l'espace PCA</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">✗</div>
+            <div>
+              <h4>Limite : curse of dimensionality</h4>
+              <p>Perd en efficacité avec de nombreuses features même après PCA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Random Forest -->
+      <div class="model-card ml">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+          <div>
+            <div class="model-name">Random Forest</div>
+            <div class="model-type">Sanae Nhari</div>
+          </div>
+          <span class="tag tag-blue">200 arbres</span>
+        </div>
+        <div class="acc-bar-wrap">
+          <div class="acc-bar-label"><span>Accuracy estimée</span><span>~68%</span></div>
+          <div class="acc-bar-track"><div class="acc-bar-fill ml" style="width: 68%"></div></div>
+        </div>
+        <div class="code-block" style="margin-top: 14px;"><code>RandomForestClassifier(
+  n_estimators=<span class="num">200</span>,
+  random_state=<span class="num">42</span>,
+  n_jobs=<span class="num">-1</span>
+)</code></div>
+        <div class="section-divider"></div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">✓</div>
+            <div>
+              <h4>Feature importance disponible</h4>
+              <p>Identification des composantes PCA les plus discriminantes</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">✓</div>
+            <div>
+              <h4>Robuste au bruit</h4>
+              <p>Ensemble de 200 arbres — vote majoritaire pour la prédiction finale</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVM -->
+      <div class="model-card ml">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+          <div>
+            <div class="model-name">Support Vector Machine</div>
+            <div class="model-type">Soumaya El Kanfoud</div>
+          </div>
+          <span class="tag tag-red">RBF kernel</span>
+        </div>
+        <div class="acc-bar-wrap">
+          <div class="acc-bar-label"><span>Accuracy estimée</span><span>~72%</span></div>
+          <div class="acc-bar-track"><div class="acc-bar-fill ml" style="width: 72%"></div></div>
+        </div>
+        <div class="code-block" style="margin-top: 14px;"><code>SVC(
+  kernel=<span class="str">'rbf'</span>,
+  C=<span class="num">10</span>,
+  gamma=<span class="str">'scale'</span>,
+  random_state=<span class="num">42</span>
+)</code></div>
+        <div class="section-divider"></div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">✓</div>
+            <div>
+              <h4>Kernel RBF — espace de haute dimension</h4>
+              <p>Projette les données pour trouver un hyperplan optimal de séparation</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">★</div>
+            <div>
+              <h4>Meilleur modèle ML classique</h4>
+              <p>C=10 et gamma='scale' offrent le meilleur équilibre biais-variance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logistic Regression -->
+      <div class="model-card ml">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+          <div>
+            <div class="model-name">Régression Logistique</div>
+            <div class="model-type">Soumaya El Kanfoud</div>
+          </div>
+          <span class="tag tag-red">C = 1.0</span>
+        </div>
+        <div class="acc-bar-wrap">
+          <div class="acc-bar-label"><span>Accuracy estimée</span><span>~63%</span></div>
+          <div class="acc-bar-track"><div class="acc-bar-fill ml" style="width: 63%"></div></div>
+        </div>
+        <div class="code-block" style="margin-top: 14px;"><code>LogisticRegression(
+  max_iter=<span class="num">1000</span>,
+  random_state=<span class="num">42</span>,
+  C=<span class="num">1.0</span>
+)</code></div>
+        <div class="section-divider"></div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">✓</div>
+            <div>
+              <h4>Modèle baseline interprétable</h4>
+              <p>Coefficients lisibles, rapide à entraîner, probabilités calibrées</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">✗</div>
+            <div>
+              <h4>Frontières linéaires</h4>
+              <p>Limitée pour des classes non-linéairement séparables</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 14px;">Évaluation commune des performances</div>
+      <div class="code-block"><code><span class="fn">accuracy_score</span>(y_test, y_pred)
+<span class="fn">f1_score</span>(y_test, y_pred, average=<span class="str">'weighted'</span>)
+<span class="fn">confusion_matrix</span>(y_test, y_pred)
+<span class="fn">classification_report</span>(y_test, y_pred, target_names=CLASS_NAMES)</code></div>
+      <div class="callout callout-info" style="margin-top: 12px;">
+        Toutes les matrices de confusion sont générées sur le même test set (15%, SEED=42) pour garantir une comparaison équitable entre les modèles.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SECTION: ARCHITECTURE CNN ══════════════ -->
+  <section id="architecture" class="section">
+    <div class="page-header">
+      <h2>Architecture du Réseau CNN</h2>
+      <p>CNN simple (baseline) et CNN amélioré — conçus from scratch sans Transfer Learning</p>
+      <span class="author-badge sanae"><span class="author-dot"></span>Sanae Nhari</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+
+      <!-- CNN Simple -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CNN Simple — Baseline</div>
+            <div class="card-subtitle">3 blocs convolutifs · 64×64 · 2.27M paramètres</div>
+          </div>
+          <span class="tag tag-gray">Référence</span>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-ml-light); color: var(--accent-ml);">I</div>
+            <div class="layer-info"><strong>Input</strong><span>64 × 64 × 3 (RGB)</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 1 — Conv×2 + BN + Pool + Dropout</strong><span>32 filtres 3×3 · ReLU · Dropout 0.25</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 2 — Conv×2 + BN + Pool + Dropout</strong><span>64 filtres 3×3 · ReLU · Dropout 0.25</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 3 — Conv + BN + Pool + Dropout</strong><span>128 filtres 3×3 · ReLU · Dropout 0.25</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-brain-light); color: var(--accent-brain);">F</div>
+            <div class="layer-info"><strong>Flatten → Dense 256 → Dense 128</strong><span>BatchNorm · Dropout 0.5 entre les couches</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-dl-light); color: var(--accent-dl);">O</div>
+            <div class="layer-info"><strong>Output — Dense 4 · Softmax</strong><span>4 classes de démence</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CNN Amélioré -->
+      <div class="card" style="border-color: rgba(181,137,10,0.25);">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CNN Amélioré ★</div>
+            <div class="card-subtitle">4 blocs convolutifs · 128×128 · 1.27M paramètres</div>
+          </div>
+          <span class="tag tag-gold">Best Model</span>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-gold-light); color: var(--accent-gold);">I</div>
+            <div class="layer-info"><strong>Input</strong><span>128 × 128 × 3 — résolution doublée</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 1 — Conv×2 + BN + Pool + Dropout</strong><span>32 filtres · L2 régularisation · Dropout 0.25</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 2 — Conv×2 + BN + Pool + Dropout</strong><span>64 filtres · L2 régularisation · Dropout 0.25</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 3 — Conv×2 + BN + Pool + Dropout</strong><span>128 filtres · L2 régularisation · Dropout 0.30</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: #E8F0FA; color: #3A6BAD;">C</div>
+            <div class="layer-info"><strong>Bloc 4 — Conv×2 + BN + Pool + Dropout</strong><span>256 filtres · L2 régularisation · Dropout 0.40</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-dl-light); color: var(--accent-dl);">G</div>
+            <div class="layer-info"><strong>GlobalAveragePooling2D</strong><span>Remplace Flatten — moins de paramètres, moins d'overfitting</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer">
+            <div class="layer-icon" style="background: var(--accent-brain-light); color: var(--accent-brain);">D</div>
+            <div class="layer-info"><strong>Dense 256 → Dense 128</strong><span>BN · ReLU · Dropout 0.5 / 0.4 · L2 régularisation</span></div>
+          </div>
+          <div class="arch-connector"></div>
+
+          <div class="arch-layer" style="border-color: rgba(181,137,10,0.4);">
+            <div class="layer-icon" style="background: var(--accent-gold-light); color: var(--accent-gold);">O</div>
+            <div class="layer-info"><strong>Output — Dense 4 · Softmax</strong><span>Label Smoothing 0.1 — évite le class collapse</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 12px;">Améliorations clés du CNN amélioré vs simple</div>
+      <div class="grid-2">
+        <div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              Résolution d'entrée doublée (128×128)
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Plus de détail spatial dans les IRM cérébrales. Le CNN simple à 64×64 perd des informations fines sur les structures cérébrales caractéristiques de la démence modérée.
+            </div>
+          </div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              GlobalAveragePooling2D au lieu de Flatten
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Réduit drastiquement le nombre de paramètres (1.27M vs 2.27M). Moins de paramètres = moins d'overfitting = meilleure généralisation sur des données IRM limitées.
+            </div>
+          </div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              L2 regularization sur Conv + Dense
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Pénalisation L2 (λ=1e-4) sur toutes les couches convolutives et denses. Empêche les poids de devenir trop grands et réduit l'overfitting sur le dataset d'entraînement.
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              Label Smoothing (0.1)
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Évite que le modèle soit trop confiant dans ses prédictions. Transforme les one-hot labels en distribution douce, ce qui prévient le "class collapse" observé sur ModerateDemented (19% du dataset).
+            </div>
+          </div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              Class Weights équilibrés
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Calcul automatique via compute_class_weight('balanced'). Compense le déséquilibre de ModerateDemented (~19%) en pénalisant davantage ses erreurs lors de l'entraînement.
+            </div>
+          </div>
+          <div class="accordion">
+            <button class="accordion-header" onclick="toggleAcc(this)">
+              Data Augmentation plus agressive
+              <span class="accordion-arrow">▾</span>
+            </button>
+            <div class="accordion-body">
+              Rotation ±15°, zoom 15%, shifts 10% (vs 10°/10% pour le CNN simple). Augmente artificiellement la diversité du training set et améliore la robustesse aux variations d'acquisition IRM.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SECTION: ENTRAÎNEMENT ══════════════ -->
+  <section id="training" class="section">
+    <div class="page-header">
+      <h2>Entraînement & Optimisation</h2>
+      <p>Stratégie d'entraînement avec reprise automatique, callbacks et optimiseur Adam</p>
+      <span class="author-badge safae"><span class="author-dot"></span>Safae Sahih</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="metric-card">
+        <div class="metric-label">Optimiseur</div>
+        <div class="metric-value" style="font-size: 20px;">Adam</div>
+        <div class="metric-sub">lr = 1e-3</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Epochs max</div>
+        <div class="metric-value">60</div>
+        <div class="metric-sub">EarlyStopping patience=15</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Batch Size</div>
+        <div class="metric-value">32</div>
+        <div class="metric-sub">Avec augmentation en ligne</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Loss Function</div>
+        <div class="metric-value" style="font-size: 14px;">Cat. CE</div>
+        <div class="metric-sub">Label Smoothing = 0.1</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Callbacks de contrôle</div>
+          <div class="card-subtitle">Surveillance automatique de l'entraînement</div>
+        </div>
+        <div class="step-list" style="margin-top: 10px;">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h4>ModelCheckpoint</h4>
+              <p>Sauvegarde automatique du meilleur modèle selon val_accuracy → <code style="font-size: 11px; background: var(--surface2); padding: 1px 5px; border-radius: 3px;">best_improved_cnn.keras</code></p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <h4>ReduceLROnPlateau</h4>
+              <p>Divise le learning rate par 2 si val_loss ne s'améliore pas pendant 5 epochs. Minimum lr = 1e-6.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <h4>EarlyStopping</h4>
+              <p>Arrêt si val_accuracy stagne 15 epochs. Restore best weights automatiquement.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div>
+              <h4>SaveEpochCallback</h4>
+              <p>Callback personnalisé : sauvegarde l'état en cours pour reprise automatique si interruption.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Reprise automatique de l'entraînement</div>
+          <div class="card-subtitle">Système de checkpoint intelligent</div>
+        </div>
+        <div class="code-block" style="margin-top: 10px;"><code><span class="kw">if</span> os.path.exists(CHECKPOINT_PATH):
+  <span class="cmt"># Chargement du meilleur checkpoint</span>
+  model = <span class="fn">load_model</span>(CHECKPOINT_PATH)
+  initial_epoch = <span class="fn">get_last_completed_epoch</span>()
+
+  <span class="kw">if</span> initial_epoch >= EPOCHS:
+    <span class="cmt"># Entraînement déjà complet</span>
+    history_improved = <span class="kw">None</span>
+  <span class="kw">else</span>:
+    <span class="cmt"># Reprise à partir de l'epoch sauvegardée</span>
+    model.fit(..., initial_epoch=initial_epoch)
+<span class="kw">else</span>:
+  <span class="cmt"># From scratch</span>
+  model = <span class="fn">build_improved_cnn</span>(...)</code></div>
+        <div class="callout callout-success" style="margin-top: 12px;">
+          Ce système permet de reprendre l'entraînement exactement où il s'était arrêté après une interruption, sans perte de temps ni de données.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 14px;">CNN Simple — Configuration d'entraînement (30 epochs)</div>
+      <div class="grid-2">
+        <div class="code-block"><code>callbacks_simple = [
+  EarlyStopping(
+    monitor=<span class="str">'val_loss'</span>,
+    patience=<span class="num">5</span>,
+    restore_best_weights=<span class="kw">True</span>
+  ),
+  ReduceLROnPlateau(
+    monitor=<span class="str">'val_loss'</span>,
+    factor=<span class="num">0.5</span>,
+    patience=<span class="num">3</span>,
+    min_lr=<span class="num">1e-6</span>
+  )
+]</code></div>
+        <div>
+          <div class="callout callout-warning">
+            <strong>CNN Simple — Note</strong><br>Ce modèle sert de baseline. Ses performances sont limitées (≈24–52%) en raison d'une architecture moins profonde et d'une résolution d'entrée plus faible (64×64).
+          </div>
+          <div class="callout callout-info" style="margin-top: 8px;">
+            <strong>Évaluation CNN Simple</strong><br>Courbes d'apprentissage (accuracy + loss) générées sur le test set identique aux modèles ML pour comparaison directe.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SECTION: COMPARAISON ══════════════ -->
+  <section id="comparison" class="section">
+    <div class="page-header">
+      <h2>Comparaison Finale ML vs Deep Learning</h2>
+      <p>Tableau comparatif de tous les modèles — analyse des résultats et conclusions</p>
+      <span class="author-badge soumaya"><span class="author-dot"></span>Soumaya El Kanfoud</span>
+    </div>
+
+    <div class="grid-4" style="margin-bottom: 24px;">
+      <div class="metric-card" style="border-left: 3px solid var(--accent-gold);">
+        <div class="metric-label">Meilleur modèle</div>
+        <div class="metric-value" style="font-size: 16px;">CNN Amélioré</div>
+        <div class="metric-sub">Meilleure accuracy globale</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Meilleur ML classique</div>
+        <div class="metric-value" style="font-size: 16px;">SVM RBF</div>
+        <div class="metric-sub">kernel RBF, C=10</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Résolution CNN</div>
+        <div class="metric-value">128px</div>
+        <div class="metric-sub">vs 64px pour le simple</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Paramètres CNN★</div>
+        <div class="metric-value">1.27M</div>
+        <div class="metric-sub">vs 2.27M CNN simple</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title" style="margin-bottom: 16px;">Tableau comparatif — Tous les modèles</div>
+      <div style="overflow-x: auto;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Modèle</th>
+              <th>Type</th>
+              <th>Accuracy</th>
+              <th>F1-Score</th>
+              <th>Paramètres</th>
+              <th>Résolution</th>
+              <th>Auteur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="model-col">Régression Logistique</td>
+              <td><span class="tag tag-blue">ML Classique</span></td>
+              <td>~63%</td>
+              <td>~0.61</td>
+              <td>N/A</td>
+              <td>64×64 (HOG)</td>
+              <td style="font-size: 12px; color: var(--accent-dl);">Soumaya EK</td>
+            </tr>
+            <tr>
+              <td class="model-col">KNN (k=5)</td>
+              <td><span class="tag tag-blue">ML Classique</span></td>
+              <td>~58%</td>
+              <td>~0.56</td>
+              <td>N/A</td>
+              <td>64×64 (HOG)</td>
+              <td style="font-size: 12px; color: var(--accent-ml);">Sanae N</td>
+            </tr>
+            <tr>
+              <td class="model-col">Random Forest</td>
+              <td><span class="tag tag-blue">ML Classique</span></td>
+              <td>~68%</td>
+              <td>~0.66</td>
+              <td>N/A</td>
+              <td>64×64 (HOG)</td>
+              <td style="font-size: 12px; color: var(--accent-ml);">Sanae N</td>
+            </tr>
+            <tr>
+              <td class="model-col">SVM (RBF, C=10)</td>
+              <td><span class="tag tag-blue">ML Classique</span></td>
+              <td>~72%</td>
+              <td>~0.71</td>
+              <td>N/A</td>
+              <td>64×64 (HOG)</td>
+              <td style="font-size: 12px; color: var(--accent-dl);">Soumaya EK</td>
+            </tr>
+            <tr>
+              <td class="model-col">CNN Simple</td>
+              <td><span class="tag tag-red">Deep Learning</span></td>
+              <td>~24–52%</td>
+              <td>—</td>
+              <td>2.27M</td>
+              <td>64×64</td>
+              <td style="font-size: 12px; color: var(--accent-ml);">Sanae N</td>
+            </tr>
+            <tr class="winner-row">
+              <td class="model-col">CNN Amélioré <span class="winner-badge">★ Best</span></td>
+              <td><span class="tag tag-gold">Deep Learning</span></td>
+              <td>&gt; SVM</td>
+              <td>&gt; 0.71</td>
+              <td>1.27M</td>
+              <td>128×128</td>
+              <td style="font-size: 12px; color: var(--accent-brain);">Safae S</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="card" style="border-left: 3px solid var(--accent-dl);">
+        <div class="card-title" style="margin-bottom: 12px;">Pourquoi le CNN amélioré surpasse tous ?</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div><h4>Résolution 128×128</h4><p>Plus de détail dans les IRM — les structures micro-anatomiques sont mieux capturées</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div><h4>4 blocs conv (32→64→128→256)</h4><p>Hiérarchie de features plus riche — du bord aux motifs complexes</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div><h4>GlobalAveragePooling</h4><p>Moins de paramètres, meilleure généralisation sur données médicales</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div><h4>Régularisation multi-niveaux</h4><p>L2 + Dropout + Label Smoothing + Class Weights — contrôle total de l'overfitting</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 3px solid var(--accent-ml);">
+        <div class="card-title" style="margin-bottom: 12px;">Avantages du ML classique</div>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">⚡</div>
+            <div><h4>Entraînement ultra-rapide</h4><p>Quelques secondes à quelques minutes vs 60 epochs pour le CNN</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">🔍</div>
+            <div><h4>Interprétabilité</h4><p>Random Forest : feature importance. Reg. Log. : coefficients lisibles</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">📦</div>
+            <div><h4>Petits datasets</h4><p>Fonctionne bien avec peu de données — pas besoin de GPU</p></div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">💻</div>
+            <div><h4>Déploiement simple</h4><p>Modèles légers, faciles à sérialiser et à embarquer en production</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 14px;">Conclusion finale</div>
+      <div class="callout callout-success">
+        <strong>Le CNN amélioré est le meilleur modèle global</strong> — grâce à la résolution 128×128, les 4 blocs convolutifs progressifs, le GlobalAveragePooling et la régularisation multi-niveaux. Il apprend automatiquement les features discriminantes depuis les pixels bruts, sans extraction manuelle (HOG).
+      </div>
+      <div class="callout callout-info" style="margin-top: 8px;">
+        <strong>En contexte de production médicale</strong>, le SVM (meilleur ML classique) reste intéressant pour sa rapidité, son interprétabilité et son faible besoin en données. La décision entre ML et DL dépend des contraintes de déploiement (GPU, taille du dataset, besoin d'explainability).
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SECTION: ÉQUIPE ══════════════ -->
+  <section id="team" class="section">
+    <div class="page-header">
+      <h2>Équipe du Projet</h2>
+      <p>Répartition des tâches entre les membres de l'équipe</p>
+    </div>
+
+    <div class="team-section">
+      <div class="team-title">Répartition des responsabilités</div>
+
+      <!-- Safae -->
+      <div class="member-row">
+        <div class="member-avatar avatar-safae">SS</div>
+        <div class="member-info">
+          <div class="member-name" style="color: var(--accent-brain);">Safae Sahih</div>
+          <div style="font-size: 12px; color: var(--text-3); margin-bottom: 6px;">Prétraitement · Entraînement & Optimisation CNN</div>
+          <div class="member-tasks">
+            <span class="tag tag-red">Preprocessing</span>
+            <span class="tag tag-red">Feature Engineering</span>
+            <span class="tag tag-red">Entraînement CNN</span>
+            <span class="tag tag-red">Optimisation callbacks</span>
+            <span class="tag tag-red">Reprise checkpoint</span>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--text-2); line-height: 1.6;">
+            Responsable du pipeline complet de prétraitement (chargement, normalisation, split stratifié), de l'extraction HOG et de la réduction PCA. Prend également en charge l'entraînement et l'optimisation des deux CNN : configuration des callbacks (ModelCheckpoint, EarlyStopping, ReduceLROnPlateau), data augmentation, gestion du système de reprise automatique.
+          </div>
+        </div>
+      </div>
+
+      <!-- Sanae -->
+      <div class="member-row">
+        <div class="member-avatar avatar-sanae">SN</div>
+        <div class="member-info">
+          <div class="member-name" style="color: var(--accent-ml);">Sanae Nhari</div>
+          <div style="font-size: 12px; color: var(--text-3); margin-bottom: 6px;">Modèles ML (KNN & RF) · Architecture CNN · Évaluation</div>
+          <div class="member-tasks">
+            <span class="tag tag-blue">KNN (k=5)</span>
+            <span class="tag tag-blue">Random Forest (200 arbres)</span>
+            <span class="tag tag-blue">Architecture CNN</span>
+            <span class="tag tag-blue">Évaluation performances</span>
+            <span class="tag tag-blue">Analyse résultats</span>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--text-2); line-height: 1.6;">
+            Implémente et évalue les modèles KNN et Random Forest sur les features HOG+PCA. Conçoit l'architecture du réseau CNN (simple et amélioré) : nombre de blocs, configuration des couches, choix de GlobalAveragePooling. Responsable de l'évaluation des performances (matrices de confusion, classification report) et de l'analyse des résultats.
+          </div>
+        </div>
+      </div>
+
+      <!-- Soumaya -->
+      <div class="member-row">
+        <div class="member-avatar avatar-soumaya">SK</div>
+        <div class="member-info">
+          <div class="member-name" style="color: var(--accent-dl);">Soumaya El Kanfoud</div>
+          <div style="font-size: 12px; color: var(--text-3); margin-bottom: 6px;">Modèles ML (SVM & LR) · Comparaison ML/DL · Évaluation</div>
+          <div class="member-tasks">
+            <span class="tag tag-green">SVM (RBF, C=10)</span>
+            <span class="tag tag-green">Régression Logistique</span>
+            <span class="tag tag-green">Évaluation performances</span>
+            <span class="tag tag-green">Analyse des résultats</span>
+            <span class="tag tag-green">Comparaison ML/DL</span>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--text-2); line-height: 1.6;">
+            Implémente et évalue le SVM (kernel RBF, C=10) et la Régression Logistique. Responsable de l'évaluation des performances et de l'analyse des résultats pour ces deux modèles. Coordonne la comparaison finale ML vs Deep Learning : tableau synthétique, graphique comparatif des accuracies, interprétation des forces et limites de chaque approche.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <div class="card-title" style="margin-bottom: 14px;">Vue d'ensemble du projet</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;">
+
+        <div style="text-align: center; padding: 12px 16px; background: var(--accent-brain-light); border-radius: var(--r-sm); border: 1px solid rgba(192,74,43,0.15); min-width: 130px;">
+          <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-brain); font-weight: 700; margin-bottom: 4px;">Safae Sahih</div>
+          <div style="font-size: 12px; color: var(--text-2);">Preprocessing<br>Feature Eng.<br>Entraînement CNN<br>Optimisation</div>
+        </div>
+
+        <div style="font-size: 22px; color: var(--text-3);">+</div>
+
+        <div style="text-align: center; padding: 12px 16px; background: var(--accent-ml-light); border-radius: var(--r-sm); border: 1px solid rgba(26,92,168,0.15); min-width: 130px;">
+          <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-ml); font-weight: 700; margin-bottom: 4px;">Sanae Nhari</div>
+          <div style="font-size: 12px; color: var(--text-2);">KNN<br>Random Forest<br>Architecture CNN<br>Évaluation & Analyse</div>
+        </div>
+
+        <div style="font-size: 22px; color: var(--text-3);">+</div>
+
+        <div style="text-align: center; padding: 12px 16px; background: var(--accent-dl-light); border-radius: var(--r-sm); border: 1px solid rgba(45,122,79,0.15); min-width: 130px;">
+          <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-dl); font-weight: 700; margin-bottom: 4px;">Soumaya El Kanfoud</div>
+          <div style="font-size: 12px; color: var(--text-2);">SVM<br>Régression Log.<br>Évaluation & Analyse<br>Comparaison ML/DL</div>
+        </div>
+
+        <div style="font-size: 22px; color: var(--text-3);">=</div>
+
+        <div style="text-align: center; padding: 12px 16px; background: var(--accent-gold-light); border-radius: var(--r-sm); border: 1px solid rgba(181,137,10,0.25); min-width: 130px;">
+          <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-gold); font-weight: 700; margin-bottom: 4px;">Résultat Final</div>
+          <div style="font-size: 12px; color: var(--text-2);">CNN Amélioré<br>128×128 · 4 blocs<br>Meilleure accuracy<br>1.27M paramètres</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = ['preprocessing', 'ml', 'architecture', 'training', 'comparison', 'team'];
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleAcc(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  btn.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// Animate bars on tab switch
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.acc-bar-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => { bar.style.width = w; });
+        });
+      });
+    }, 50);
+  });
+});
+</script>
+</body>
+</html>
